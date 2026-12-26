@@ -3,6 +3,7 @@ import errno
 import fcntl
 import os
 import pty
+import socket
 import sys
 import tempfile
 import termios
@@ -19,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import Quartz
-from lumadesk import capture, capture_mac, device, mac_stream, system_mac
+from lumadesk import capture, capture_mac, device, mac_stream, server, system_mac
 
 
 def until(check, seconds=8):
@@ -178,6 +179,21 @@ class Login(unittest.TestCase):
             system_mac.autostart(False)
             system_mac.autostart(False)
             self.assertFalse(system_mac.autostart())
+
+
+class Reopening(unittest.TestCase):
+    def test_port_is_free_straight_after_quitting_but_never_shared(self):
+        make = lambda port: server.make_server(mock.Mock(), port, None, None)
+        first = make(0)
+        port = first.server_address[1]
+        with socket.create_connection(("127.0.0.1", port)) as window:
+            ours, _ = first.socket.accept()
+            with self.assertRaises(OSError):        # still running: a second copy must not start
+                make(port)
+            ours.close()                            # we hang up first, as when quitting with the window open
+            first.server_close()
+            window.recv(1)
+        make(port).server_close()
 
 
 if __name__ == "__main__":

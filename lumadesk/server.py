@@ -143,6 +143,8 @@ def make_server(engine, port, quit_, show):
             self.close_connection = True
 
     class Server(ThreadingHTTPServer):
-        daemon_threads, allow_reuse_address = True, False
+        daemon_threads = True
+        # On a Mac this only skips the wait after quitting. On Windows it would let two copies share the port.
+        allow_reuse_address = sys.platform != "win32"
 
     return Server(("127.0.0.1", port), Handler)
