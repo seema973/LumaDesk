@@ -57,7 +57,7 @@
       <div class="pair" id="effectColours"><label>First colour<input type="color" data-bind="effect.a"></label><label>Second colour<input type="color" data-bind="effect.b"></label></div>
     </div>
     <div class="panel" data-panel="music">
-      <p class="lead">Reacts to whatever this PC is playing. Your microphone is never used.</p>
+      <p class="lead">Reacts to whatever this computer is playing. Your microphone is never used.</p>
       <div class="cards two" id="visuals"></div>
       <label class="slide">Sensitivity<input type="range" min="1" max="100" data-bind="music.sensitivity"><output data-out="music.sensitivity"></output></label>
       <div class="pair"><label>First colour<input type="color" data-bind="music.a"></label><label>Second colour<input type="color" data-bind="music.b"></label></div>
@@ -118,10 +118,10 @@
       <p class="note">Set this below the amps printed on your 5V adapter. <span id="fullDraw"></span> The app dims bright scenes to stay under your limit. These are estimates, not measurements.</p>
     </section>
     <section data-page="general">
-      <label class="row">Start with Windows<input type="checkbox" role="switch" id="autostart"></label>
+      <label class="row"><span id="autostartLabel">Start with Windows</span><input type="checkbox" role="switch" id="autostart"></label>
       <label class="row">Practice mode (no strip needed)<input type="checkbox" role="switch" data-bind="device.virtual"></label>
-      <h3>Keyboard</h3><dl><dt>Space</dt><dd>Lights on or off</dd><dt>1 to 5</dt><dd>Switch mode</dd><dt>↑ ↓</dt><dd>Brightness</dd><dt>S</dt><dd>Save this look</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl>
-      <p class="note">Closing this window keeps the lights running. LumaDesk stays by the clock.</p>
+      <h3>Keyboard</h3><dl><dt>Space</dt><dd>Lights on or off</dd><dt>1 to 5</dt><dd>Switch mode</dd><dt>↑ ↓</dt><dd>Brightness</dd><dt>S</dt><dd>Save this look</dd><dt id="undoKey">Ctrl+Z</dt><dd>Undo</dd></dl>
+      <p class="note">Closing this window keeps the lights running. LumaDesk stays by the clock at the edge of your screen.</p>
       <div class="actions"><button id="quit">Quit and turn off lights</button></div>
     </section>
   </div></div>

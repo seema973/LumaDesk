@@ -347,6 +347,7 @@ $("#quit").onclick = async () => { if (await ask("Quit LumaDesk?", "The lights w
 function options(sel, list) { sel.replaceChildren(...list.map(([v, t]) => new Option(t, v))); }
 function showInfo() {
   $$("[data-monitors]").forEach(el => options(el, info.monitors.map((m, i) => [i, m]))); $("#autostart").checked = info.autostart;
+  if (info.mac) { $("#autostartLabel").textContent = "Start when I log in"; $("#undoKey").textContent = "⌘Z"; $("#undo").title = "Undo (⌘Z)"; }
   const list = info.ports.map(p => [p.port, `${p.port}${p.chip ? ` (${p.chip})` : ""}`]), cur = S.device.port;
   if (cur !== "auto" && !list.some(p => p[0] === cur)) list.push([cur, `${cur} (unplugged)`]);
   options($("#port"), [["auto", "Find it for me"], ...list]); showValues();
@@ -384,4 +385,5 @@ addEventListener("keydown", e => {
 });
 let toastAt;
 function toast(t, ms = 2800) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastAt); toastAt = setTimeout(() => el.classList.remove("show"), ms); }
+addEventListener("focus", () => { if (S) loadInfo(); });     // displays and ports may have changed meanwhile
 const boot = setInterval(() => { if (S) { clearInterval(boot); loadInfo(); } }, 50);

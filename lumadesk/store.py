@@ -7,6 +7,8 @@ import tomllib
 import uuid
 from pathlib import Path
 
+from .paths import DATA
+
 MODES = ("screen", "color", "effect", "music", "paint")
 EFFECTS = ("aurora", "ocean", "ember", "sunset", "rainbow", "breathe", "comet", "starlight")
 VISUALS = ("spectrum", "ripple", "pulse", "meter")
@@ -115,7 +117,7 @@ def look_of(s):
 
 def import_glowsync(folder=None):
     """Read an existing GlowSync setup. Never writes to it. Returns a settings patch or None."""
-    folder = Path(folder or Path(os.environ.get("APPDATA", "")) / "GlowSync")
+    folder = Path(folder or DATA.parent / "GlowSync")
     try:
         config = tomllib.loads((folder / "config.toml").read_text("utf-8"))
         name = config["general"].get("profile_last", "Default")
@@ -134,7 +136,7 @@ def import_glowsync(folder=None):
 
 class Store:
     def __init__(self, folder=None):
-        self.folder = Path(folder or Path(os.environ.get("APPDATA", Path.home())) / "LumaDesk")
+        self.folder = Path(folder or DATA)
         self.file = self.folder / "settings.json"
         self.imported = False
 

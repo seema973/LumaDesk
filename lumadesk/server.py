@@ -1,42 +1,20 @@
-"""Local web server for the interface. Listens on this PC only."""
+"""Local web server for the interface. Listens on this computer only."""
 import base64
 import json
-import subprocess
 import sys
 import time
-import winreg
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import __version__, capture
-from .device import RIVALS, ports
+from .device import ports
 from .engine import TESTS
 from .layout import CORNERS
 from .store import HEX
+from .system import RIVALS, autostart, close_program
 
 WEB = Path(__file__).parent / "web"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png"}
-RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-
-
-def autostart(enable=None):
-    if enable is None:
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-                winreg.QueryValueEx(k, "LumaDesk")
-            return True
-        except OSError:
-            return False
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
-        if enable:
-            exe = Path(sys.executable).with_name("pythonw.exe")
-            main = Path(__file__).parents[1] / "run.pyw"
-            winreg.SetValueEx(k, "LumaDesk", 0, winreg.REG_SZ, f'"{exe}" "{main}" --background')
-        else:
-            try:
-                winreg.DeleteValue(k, "LumaDesk")
-            except FileNotFoundError:
-                pass
 
 
 def make_server(engine, port, quit_, show):
@@ -75,9 +53,7 @@ def make_server(engine, port, quit_, show):
             # Only programs on the known list, and only after the user confirmed in the interface.
             blocker = engine.device.blocker
             if blocker and blocker[0] in RIVALS:
-                subprocess.run(["taskkill", "/F", "/IM", blocker[0]], capture_output=True,
-                               creationflags=subprocess.CREATE_NO_WINDOW)
-                time.sleep(0.5)
+                close_program(blocker[0])
                 engine.device.retry.set()
         elif c == "show":
             show()
@@ -116,7 +92,7 @@ def make_server(engine, port, quit_, show):
             if path == "/api/info":
                 info = {"app": "LumaDesk", "version": __version__, "ports": ports(), "autostart": autostart(),
                         "monitors": capture.labels(), "imported": engine.imported,
-                        "demo": engine.demo}
+                        "demo": engine.demo, "mac": sys.platform == "darwin"}
                 return self._send(200, json.dumps(info).encode())
             file = (WEB / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
             if WEB.resolve() not in file.parents or not file.is_file():

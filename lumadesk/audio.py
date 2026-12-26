@@ -1,4 +1,5 @@
-"""Listens to what the PC is playing (not the microphone) and turns it into band levels."""
+"""Listens to what the computer is playing (not the microphone) and turns it into band levels."""
+import sys
 import threading
 import time
 
@@ -49,7 +50,7 @@ class Audio(threading.Thread):
             try:
                 self._demo() if self.demo else self._listen()
             except Exception as e:  # device unplugged or none present
-                self.error = f"Can't hear the PC's sound: {e}"
+                self.error = str(e) if isinstance(e, PermissionError) else f"Can't hear this computer's sound: {e}"
                 time.sleep(2)
 
     def _demo(self):
@@ -62,6 +63,9 @@ class Audio(threading.Thread):
         time.sleep(BLOCK / RATE)
 
     def _listen(self):
+        if sys.platform == "darwin":
+            from .audio_mac import listen
+            return listen(self)
         import soundcard as sc
         speaker = sc.default_speaker()
         mic = sc.get_microphone(id=str(speaker.id), include_loopback=True)

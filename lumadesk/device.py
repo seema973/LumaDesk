@@ -1,14 +1,19 @@
 """Talks Adalight over USB serial, and explains in plain words what is wrong when it can't."""
-import subprocess
+import errno
 import threading
 import time
 
 import serial
 from serial.tools import list_ports
 
+from .system import rivals
+
 CHIPS = {0x0403: "FTDI", 0x1A86: "CH340", 0x10C4: "CP210x", 0x2341: "Arduino", 0x2A03: "Arduino"}
-RIVALS = {"glowsync.exe": "GlowSync", "prismatik.exe": "Prismatik", "arduino.exe": "Arduino IDE",
-          "arduino ide.exe": "Arduino IDE"}
+try:
+    from termios import error as TermiosError       # macOS: what an unplugged board raises mid-frame
+except ImportError:
+    TermiosError = OSError
+LOST = (OSError, TermiosError)                      # SerialException is an OSError
 
 
 def header(count):
@@ -26,14 +31,10 @@ def ports():
             for p in sorted(list_ports.comports(), key=lambda p: (p.vid not in CHIPS, p.device))]
 
 
-def rivals():
-    """Running programs known to hold the strip's port."""
-    try:
-        out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=8,
-                             creationflags=subprocess.CREATE_NO_WINDOW).stdout.lower()
-    except (OSError, subprocess.SubprocessError):
-        return []
-    return [(exe, name) for exe, name in RIVALS.items() if f'"{exe}"' in out]
+def in_use(error):
+    """True if opening failed because another program has the port."""
+    return (getattr(error, "errno", None) in (errno.EBUSY, errno.EAGAIN, errno.EACCES)
+            or "PermissionError" in str(error) or "exclusively lock" in str(error))
 
 
 class Device(threading.Thread):
@@ -78,18 +79,18 @@ class Device(threading.Thread):
             self.active = port
             link = None
             try:
-                link = serial.Serial(port, self.baud, timeout=0.1, write_timeout=2)
+                link = serial.Serial(port, self.baud, timeout=0.1, write_timeout=2, exclusive=True)
                 self.state, self.blocker = "waking", None
                 self._pump(link) if self._hello(link) is not None else None
-            except serial.SerialException as e:
-                denied = "PermissionError" in str(e) and link is None
+            except LOST as e:
+                denied = link is None and in_use(e)
                 self.state, self.fps = ("busy" if denied else "missing"), 0
                 self.blocker = next(iter(rivals()), None) if denied else None
             finally:
                 if link:
                     try:
                         link.close()
-                    except serial.SerialException:
+                    except LOST:
                         pass
             if not self.stop.is_set():
                 self.retry.wait(2)

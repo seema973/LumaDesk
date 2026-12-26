@@ -1,7 +1,7 @@
 :root{--bg:#17181d;--panel:#202229;--raise:#2b2e37;--line:#383c47;--text:#eceae4;--dim:#a9abb5;--lit:#ffb46b;--bad:#ff8a7a;--warn:#ffcf70;--ok:#7fe0ab;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif;overflow:hidden}
+body{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,sans-serif;overflow:hidden}
 h1{font-size:18px;font-weight:650}h2{font-size:16px;font-weight:650}h3{font-size:14px;font-weight:650;margin:20px 0 6px}
 button,select,input[type=text],input[type=number],input[type=time]{font:inherit;color:inherit;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:38px}
 button{cursor:pointer}button:hover{background:#353944}button:disabled{opacity:.4;cursor:default}

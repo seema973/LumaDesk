@@ -1,5 +1,9 @@
 numpy>=2.3
 pyserial>=3.5
 pillow>=11
-pystray>=0.19.5
-soundcard>=0.4.5
+pystray>=0.19.5; sys_platform == "win32"
+soundcard>=0.4.5; sys_platform == "win32"
+pyobjc-framework-Quartz>=11; sys_platform == "darwin"
+pyobjc-framework-ScreenCaptureKit>=11; sys_platform == "darwin"
+pyobjc-framework-WebKit>=11; sys_platform == "darwin"
+pyobjc-framework-libdispatch>=11; sys_platform == "darwin"
